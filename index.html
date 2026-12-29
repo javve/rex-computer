@@ -51,7 +51,9 @@
     font-weight: 700;
     color: var(--c5);
   }
-  footer { display: flex; flex-direction: column; align-items: flex-start; font-size: 1.125rem; }
+  footer { display: flex; flex-direction: column; align-items: center; gap: .25rem; font-size: 1.125rem; }
+  nav { display: flex; align-items: baseline; }
+  nav b { color: var(--c4); font-weight: 400; font-variant-ligatures: none; }
   /* Fast bredd, så att raden står still medan texten skrivs. */
   #prompt { box-sizing: content-box; width: 13ch; padding: .5rem .75rem; color: var(--c5); white-space: pre; }
   #prompt i {
@@ -180,8 +182,8 @@
 </main>
 
 <footer>
+  <nav><b aria-hidden="true">--=[</b><a href="https://blog.rex.computer">bloggen</a><b aria-hidden="true">]=--</b></nav>
   <span id="prompt" role="img" aria-label="rex.computer"><span>rex.computer</span><i></i></span>
-  <a href="https://blog.rex.computer">bloggen</a>
 </footer>
 
 <script>
