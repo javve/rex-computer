@@ -53,7 +53,7 @@
   }
   footer { display: flex; flex-direction: column; align-items: center; gap: .25rem; font-size: 1.125rem; }
   nav { display: flex; align-items: baseline; }
-  nav b { color: var(--c4); font-weight: 400; font-variant-ligatures: none; }
+  nav b { width: 7ch; color: var(--c5); font-weight: 400; white-space: pre; font-variant-ligatures: none; }
   /* Fast bredd, så att raden står still medan texten skrivs. */
   #prompt { box-sizing: content-box; width: 13ch; padding: .5rem .75rem; color: var(--c5); white-space: pre; }
   #prompt i {
@@ -182,7 +182,7 @@
 </main>
 
 <footer>
-  <nav><b aria-hidden="true">--=[</b><a href="https://blog.rex.computer">bloggen</a><b aria-hidden="true">]=--</b></nav>
+  <nav><b aria-hidden="true"> (o_o) </b><a href="https://blog.rex.computer">bloggen</a><b aria-hidden="true"> (o_o) </b></nav>
   <span id="prompt" role="img" aria-label="rex.computer"><span>rex.computer</span><i></i></span>
 </footer>
 
@@ -318,6 +318,30 @@
     await type(SAYS[i % SAYS.length]);
     await wait(2200);
     await type(HOME);
+  }
+})();
+
+// Gubbarna bredvid länken: blinkar, dansar ibland, och alltid när man pekar på länken.
+(async () => {
+  const CALM = ' (o_o) ';
+  const BLINK = ' (-_-) ';
+  const DANCE = ['<(^o^<)', '^(^o^)^', '(>^o^)>', '^(^o^)^']; // alla är 7 tecken breda
+
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const link = document.querySelector('nav a');
+  const [left, right] = document.querySelectorAll('nav b');
+  const wait = ms => new Promise(done => setTimeout(done, ms));
+  const show = (a, b = a) => { left.textContent = a; right.textContent = b; };
+  const wanted = () => link.matches(':hover, :focus-visible');
+
+  for (let beat = 1; ; beat++) {
+    if (wanted() || beat % 32 >= 20) {
+      // Spegelvänt, så att de dansar mot och från varandra.
+      show(DANCE[beat % 4], DANCE[(beat + 2) % 4]);
+    } else {
+      show(beat % 32 === 6 || beat % 32 === 14 ? BLINK : CALM);
+    }
+    await wait(280);
   }
 })();
 </script>
