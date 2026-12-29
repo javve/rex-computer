@@ -35,8 +35,8 @@
   }
   #art {
     position: relative;
-    font-size: min(calc(94vw / var(--cols) / 0.605), calc((100vh - 8.5rem) / var(--rows)));
-    font-size: min(calc(94vw / var(--cols) / 0.605), calc((100svh - 8.5rem) / var(--rows)));
+    font-size: min(calc(94vw / var(--cols) / 0.605), calc((100vh - 10.5rem) / var(--rows)));
+    font-size: min(calc(94vw / var(--cols) / 0.605), calc((100svh - 10.5rem) / var(--rows)));
     width: calc(var(--cols) * 1ch);
     height: calc(var(--rows) * 1em);
     user-select: none;
@@ -51,8 +51,21 @@
     font-weight: 700;
     color: var(--c5);
   }
-  footer { display: flex; align-items: baseline; gap: .75rem; font-size: 1.125rem; }
-  footer span { padding: .5rem .75rem; color: var(--c5); }
+  footer { display: flex; flex-direction: column; align-items: flex-start; font-size: 1.125rem; }
+  /* Fast bredd, så att raden står still medan texten skrivs. */
+  #prompt { box-sizing: content-box; width: 13ch; padding: .5rem .75rem; color: var(--c5); white-space: pre; }
+  #prompt i {
+    display: inline-block;
+    width: 1ch;
+    height: 1.15em;
+    margin-left: 1px;
+    vertical-align: -.2em;
+    background: var(--c6);
+    animation: blink 1.1s steps(1) infinite;
+  }
+  #prompt.typing i { animation: none; }
+  @keyframes blink { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { #prompt i { animation: none; } }
   a {
     padding: .5rem .75rem;
     color: var(--c6);
@@ -167,8 +180,8 @@
 </main>
 
 <footer>
-  <span>rex.computer</span>
-  <a href="https://blog.rex.computer">Bloggen</a>
+  <span id="prompt" role="img" aria-label="rex.computer"><span>rex.computer</span><i></i></span>
+  <a href="https://blog.rex.computer">bloggen</a>
 </footer>
 
 <script>
@@ -266,6 +279,44 @@
   }
   still.addEventListener('change', () => { if (!frame) frame = requestAnimationFrame(tick); });
   frame = requestAnimationFrame(tick);
+})();
+
+// Texten vid markören: skriver rex.computer, och ibland något annat Rex har att säga.
+(async () => {
+  const HOME = 'rex.computer';
+  const SAYS = ['mjölk?', 'gäääsp...', 'zzzZZZzz', 'hej världen!', '404: sömn', 'blöjbyte!!', 'bäbäbäbä']; // högst 12 tecken
+
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const prompt = document.getElementById('prompt');
+  const text = prompt.firstElementChild;
+  const wait = ms => new Promise(done => setTimeout(done, ms));
+
+  // Suddar fram till det som är gemensamt och skriver sedan resten.
+  async function type(target) {
+    prompt.classList.add('typing');
+    let now = text.textContent;
+    while (!target.startsWith(now)) {
+      text.textContent = now = now.slice(0, -1);
+      await wait(55);
+    }
+    while (now !== target) {
+      text.textContent = now = target.slice(0, now.length + 1);
+      await wait(70 + Math.random() * 110);
+    }
+    prompt.classList.remove('typing');
+  }
+
+  text.textContent = '';
+  await wait(2000);
+  await type('rex.cmo'); // hoppsan
+  await wait(450);
+  await type(HOME);
+  for (let i = Math.floor(Math.random() * SAYS.length); ; i++) {
+    await wait(6000 + Math.random() * 4000);
+    await type(SAYS[i % SAYS.length]);
+    await wait(2200);
+    await type(HOME);
+  }
 })();
 </script>
 </body>
